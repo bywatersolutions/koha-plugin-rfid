@@ -98,7 +98,7 @@ const rfidVendor = {
           contentType: "text/xml",
           async: false,
           method: "PUT",
-          data: `<rfid><barcode>${item.barcode}</barcode><is_secure>${bitValue}</is_secure></rfid>`
+          data: `<rfid><barcode>${escapeXml(item.barcode)}</barcode><is_secure>${bitValue}</is_secure></rfid>`
         });
       }
     },
@@ -220,7 +220,7 @@ const rfidVendor = {
       },
       setSecurityBit: function (item, bitValue) {
         return $.ajax({
-          url: `${this.baseUrl}/setsecurity/${item.barcode}/${bitValue}`,
+          url: `${this.baseUrl}/setsecurity/${encodeURIComponent(item.barcode)}/${bitValue}`,
           dataType: "json",
           async: false
         });
@@ -1666,6 +1666,16 @@ function updateProcessedBarcodeList() {
   });
 
   $list.empty().append($group);
+}
+
+// Escape a value for use in an XML request body
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 }
 
 function doAsyncPostAsPromise(baseUrl, method, args) {
