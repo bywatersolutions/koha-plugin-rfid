@@ -1587,21 +1587,23 @@ function updateBarcodeList() {
     return;
   }
 
-  const html = `
-        <div class="list-group" style="max-height: 350px; overflow-y: auto;">
-            ${barcodes.map(item => `
+  const $group = $('<div class="list-group" style="max-height: 350px; overflow-y: auto;"></div>');
+  barcodes.forEach(item => {
+    const $row = $(`
                 <div class="list-group-item d-flex justify-content-between align-items-center">
-                    <span class="font-monospace">${item.barcode}</span>
+                    <span class="font-monospace"></span>
                     <div>
-                        <button class="btn btn-sm btn-outline-success process-barcode" data-barcode="${item.barcode}" title="Mark as processed">✓</button>
-                        <button class="btn btn-sm btn-outline-danger remove-barcode" data-barcode="${item.barcode}" title="Remove">×</button>
+                        <button class="btn btn-sm btn-outline-success process-barcode" title="Mark as processed">✓</button>
+                        <button class="btn btn-sm btn-outline-danger remove-barcode" title="Remove">×</button>
                     </div>
                 </div>
-            `).join('')}
-        </div>
-    `;
+            `);
+    $row.find('span').text(item.barcode);
+    $row.find('button').attr('data-barcode', item.barcode);
+    $group.append($row);
+  });
 
-  $list.html(html);
+  $list.empty().append($group);
 
   // Add click handler for remove buttons
   $('.remove-barcode').on('click', function (e) {
@@ -1651,18 +1653,19 @@ function updateProcessedBarcodeList() {
   // Show most recently processed items first
   const reversedBarcodes = [...barcodes].reverse();
 
-  const html = `
-        <div class="list-group" style="max-height: 350px; overflow-y: auto;">
-            ${reversedBarcodes.map(item => `
+  const $group = $('<div class="list-group" style="max-height: 350px; overflow-y: auto;"></div>');
+  reversedBarcodes.forEach(item => {
+    const $row = $(`
                 <div class="list-group-item d-flex justify-content-between align-items-center">
-                    <span class="font-monospace">${item.barcode}</span>
+                    <span class="font-monospace"></span>
                     <span class="badge bg-success">Processed</span>
                 </div>
-            `).join('')}
-        </div>
-    `;
+            `);
+    $row.find('span.font-monospace').text(item.barcode);
+    $group.append($row);
+  });
 
-  $list.html(html);
+  $list.empty().append($group);
 }
 
 function doAsyncPostAsPromise(baseUrl, method, args) {
