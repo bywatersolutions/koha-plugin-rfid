@@ -117,7 +117,7 @@
             [% END %]
         </fieldset>
 
-        <input type="hidden" name="save" value="1" />
+        <input type="hidden" name="op" value="cud-save" />
 
         <input type="submit" value="Save configuration" />
     </form>

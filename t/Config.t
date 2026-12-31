@@ -17,9 +17,11 @@
 
 use Modern::Perl;
 
-use Test::More tests => 3;
+use Test::More tests => 4;
 use Test::NoWarnings;
 use Test::MockModule;
+use Test::MockObject;
+use CGI;
 
 use FindBin;
 use lib "$FindBin::Bin/..";
@@ -63,4 +65,49 @@ subtest 'resolve_halt() precedence tests' => sub {
     # With no branch, the override layer is skipped entirely
     %store = ( 'rfid_halt_ret_withdrawn' => '1' );
     is( $plugin->resolve_halt( 'ret_withdrawn', q{}, 0 ), 1, 'empty branch uses the global setting' );
+};
+
+subtest 'configure() tests' => sub {
+    plan tests => 6;
+
+    my %saved;
+    my $output;
+    my $went_home = 0;
+    $module->mock( 'store_data',  sub { my ( $self, $data ) = @_; %saved = ( %saved, %{$data} ); return; } );
+    $module->mock( 'output_html', sub { my ( $self, $html ) = @_; $output = $html; return; } );
+    $module->mock( 'go_home',     sub { $went_home++; return; } );
+
+    my $rendered = Test::MockObject->new;
+    $rendered->mock( 'param',  sub { return; } );
+    $rendered->mock( 'output', sub { return 'the form'; } );
+    $module->mock( 'get_template', sub { return $rendered; } );
+
+    my $libraries = Test::MockModule->new('Koha::Libraries');
+    my $library   = Test::MockObject->new;
+    $library->mock( 'branchcode', sub { return 'CPL'; } );
+    $library->mock( 'branchname', sub { return 'Centerville'; } );
+    my $resultset = Test::MockObject->new;
+    $resultset->mock( 'as_list', sub { return ($library); } );
+    $libraries->mock( 'search', sub { return $resultset; } );
+
+    # A GET shows the form and saves nothing, whatever it carries
+    %store = ();
+    local $ENV{REQUEST_METHOD} = 'GET';
+    $plugin->{cgi} = CGI->new('save=1&op=cud-save');
+    $plugin->configure();
+    is( scalar keys %saved, 0,          'a GET saves nothing' );
+    is( $output,            'the form', 'a GET shows the form' );
+    is( $went_home,         0,          'a GET does not finish as a save' );
+
+    # A POST without the form's op shows the form too
+    $ENV{REQUEST_METHOD} = 'POST';
+    $plugin->{cgi} = CGI->new('save=1');
+    $plugin->configure();
+    is( scalar keys %saved, 0, 'a POST without op=cud-save saves nothing' );
+
+    # The form's own POST saves
+    $plugin->{cgi} = CGI->new('op=cud-save&rfid_enabled_branchcodes=CPL&halt_global=ret_withdrawn');
+    $plugin->configure();
+    is( $saved{rfid_disabled_branchcode_CPL}, 0, 'a POST with op=cud-save saves the branch setting' );
+    is( $went_home,                           1, 'and returns to the plugins page' );
 };

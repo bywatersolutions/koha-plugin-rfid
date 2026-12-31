@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - The barcode read from an RFID tag is now shown as plain text in the RFID barcode lists. A tag written with HTML in place of a barcode could run a script in the staff member's Koha session when it was placed on the pad.
+- The plugin's configuration is now saved only when the Save configuration button is used. A link opened by a logged-in staff member could have saved it, turning RFID off at every library.
 
 ## [0.10.1] - 2026-11-12
 

@@ -94,7 +94,9 @@ sub configure {
 
     my @libraries = Koha::Libraries->search( {}, { order_by => ['branchname'] } )->as_list;
 
-    unless ($cgi->param('save')) {
+    my $is_save = $cgi->request_method eq 'POST' && ( $cgi->param('op') // q{} ) eq 'cud-save';
+
+    unless ($is_save) {
         my $template = $self->get_template({file => 'configure.tt'});
 
         my @branches;
