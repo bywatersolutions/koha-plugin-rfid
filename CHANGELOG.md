@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-31
+
 ### Security
 
 - The barcode read from an RFID tag is now shown as plain text in the RFID barcode lists. A tag written with HTML in place of a barcode could run a script in the staff member's Koha session when it was placed on the pad.
